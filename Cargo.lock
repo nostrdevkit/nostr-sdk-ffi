@@ -1500,9 +1500,9 @@ dependencies = [
 
 [[package]]
 name = "nostr"
-version = "0.45.3"
+version = "0.45.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0ba32ce43631188586469ba1a4c40bcfa63641f1ad5de89ef77f74d801cc17a"
+checksum = "b7a55567533eb00df5a6e2855f229e2092f593ab67c97aff7521fdfe55cf0383"
 dependencies = [
  "aes",
  "base64 0.22.1",
@@ -1527,9 +1527,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-connect"
-version = "0.45.1"
+version = "0.45.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aca70234854c0557b313422da709f157bf70eb601cb34b13f7fd868e52ea1600"
+checksum = "5dcb124b932705c146e3e7e61d1b4d2c63720434422ed191a550228d04149555"
 dependencies = [
  "async-utility",
  "futures-core",
@@ -1542,9 +1542,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-database"
-version = "0.45.1"
+version = "0.45.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b1fdb9fcba732e32719662afad1b267e50322dbe89e506017ec13f24361bddf"
+checksum = "309950383c9854ca413d195705400e78b1376aedc48f3256754a86c609c047e8"
 dependencies = [
  "nostr",
  "opaquerr",
@@ -1552,9 +1552,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-gossip"
-version = "0.45.0"
+version = "0.45.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fa07539e52a71cb91fe0d693facaa298f03fcf9edcd66a521094e18e286e2336"
+checksum = "4ea822fd48ff6b84b81ddf84169e6edf1dc0bc9b312c8e41685b2278debaac3d"
 dependencies = [
  "nostr",
  "opaquerr",
@@ -1562,9 +1562,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-gossip-memory"
-version = "0.45.0"
+version = "0.45.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f2987c20aec4f5be3f83fb17d6373a8c0a797cae37f1ae22aa2276c877c7158"
+checksum = "b587ad7684cfbc320a3b40d4677d7e5add07efdd6c9f497d5c36855cb902b535"
 dependencies = [
  "indexmap",
  "lru",
@@ -1575,9 +1575,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-gossip-sqlite"
-version = "0.45.0"
+version = "0.45.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84d677b47d829b257941f1a84e57526b02f5649ea39b3390f5ef44a92a7bde04"
+checksum = "42c3ae0cf06401d35c45ec04308208966538c75ed4e59a127ce1f75ca65f091d"
 dependencies = [
  "async-utility",
  "nostr",
@@ -1588,9 +1588,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-lmdb"
-version = "0.45.2"
+version = "0.45.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "240e282ca184cf6af0fd0f5f3a64a7039398c926529af4f9faec70567c2980fc"
+checksum = "79727470014fb64cd1e03bf52f82bc46b69cc7ac0a9298a517498a0e84239f2a"
 dependencies = [
  "async-utility",
  "flatbuffers 25.12.19",
@@ -1616,9 +1616,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-ndb"
-version = "0.45.1"
+version = "0.45.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "995bb8fbb3b36e200336dd672dfa42451d73ec1c6e69b5aceb37cb805c79811f"
+checksum = "cfa89e4dad0eee8969440097c90bba419bf31e8d5a050eb2a6db9bf4aee5153d"
 dependencies = [
  "nostr",
  "nostr-database",
@@ -1627,9 +1627,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-sdk"
-version = "0.45.2"
+version = "0.45.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "245f8642b10feecb0a40739a886ca1850e3be4e35dc6592b806ec437403ab9c9"
+checksum = "6241efa2469244b0c40ad9b32172d07e363a537cb822d3d5ba8c3a78e2829746"
 dependencies = [
  "async-utility",
  "async-wsocket",
@@ -1707,9 +1707,9 @@ dependencies = [
 
 [[package]]
 name = "nwc"
-version = "0.45.0"
+version = "0.45.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27eaec15793663f05eb584604245b0ed0b84f099a6fc2390826019bd8dd8ab1e"
+checksum = "38852eb7634a37a92cb64fa9be54cbfc5ea863c9675e57bf0588a2345a1ae34c"
 dependencies = [
  "futures-core",
  "nostr",
