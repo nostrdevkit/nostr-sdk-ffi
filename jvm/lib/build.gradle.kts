@@ -59,7 +59,7 @@ kotlin {
     }
 }
 
-val version: String = "0.45.1"
+val version: String = "0.45.2"
 val isSnapshot: Boolean = version.contains("SNAPSHOT")
 
 mavenPublishing {
