@@ -29,6 +29,21 @@
 
 - Add `nip44_v2_conversation_key` function (https://github.com/nostrdevkit/nostr-sdk-ffi/pull/96)
 
+## v0.45.2 - 2026/11/14
+
+### Changed
+
+- Bump `nostr` to 0.45.7
+- Bump `nostr-database` to 0.45.2
+- Bump `nostr-gossip` to 0.45.1
+- Bump `nostr-gossip-memory` to 0.45.1
+- Bump `nostr-gossip-sqlite` to 0.45.1
+- Bump `nostr-lmdb` to 0.45.3
+- Bump `nostr-sdk` to 0.45.6
+- Bump `nostr-ndb` to 0.45.2
+- Bump `nwc` to 0.45.2
+- Bump `serde_json` to 1.0.154
+
 ## v0.45.0 - 2026/08/05
 
 ### Breaking changes
