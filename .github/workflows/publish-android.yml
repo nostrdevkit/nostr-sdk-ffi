@@ -66,6 +66,13 @@ jobs:
       with:
         ref: ${{ inputs.ref }}
 
+    - name: Setup Java
+      uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: 17
+        cache: gradle
+
     - uses: actions/download-artifact@v8
       with:
         name: nostr-sdk-ffi-i686-linux-android
