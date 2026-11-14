@@ -36,6 +36,7 @@
 - Bump `nostr-sdk` to 0.45.6
 - Bump `nostr-ndb` to 0.45.2
 - Bump `nwc` to 0.45.2
+- Bump `serde_json` to 1.0.154
 
 ## v0.45.0 - 2026/08/05
 
