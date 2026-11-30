@@ -32,7 +32,7 @@ python:
 	rm -rf python/dist
 	pip install -r python/requirements.txt
 	cargo build --lib
-	cargo run --bin uniffi-bindgen generate --library target/debug/libnostr_sdk_ffi.so --language python --no-format -o python/src/nostr-sdk/
+	cargo run --features bindgen-cli --bin uniffi-bindgen generate --library target/debug/libnostr_sdk_ffi.so --language python --no-format -o python/src/nostr-sdk/
 	cargo build --lib --release
 	cp target/release/libnostr_sdk_ffi.so python/src/nostr-sdk/
 	cd python && python setup.py bdist_wheel
@@ -43,7 +43,7 @@ python:
 	rm -rf python/dist
 	pip install -r python/requirements.txt
 	cargo build --lib
-	cargo run --bin uniffi-bindgen generate --library target/debug/libnostr_sdk_ffi.dylib --language python --no-format -o python/src/nostr-sdk/
+	cargo run --features bindgen-cli --bin uniffi-bindgen generate --library target/debug/libnostr_sdk_ffi.dylib --language python --no-format -o python/src/nostr-sdk/
 	cargo build --lib --release
 	cp target/release/libnostr_sdk_ffi.dylib python/src/nostr-sdk/
 	cd python && python setup.py bdist_wheel
@@ -53,7 +53,7 @@ python:
 python:
 	pip install -r python\requirements.txt
 	cargo build --lib
-	cargo run --bin uniffi-bindgen generate --library target\debug\nostr_sdk_ffi.dll --language python --no-format -o python\src\nostr-sdk\
+	cargo run --features bindgen-cli --bin uniffi-bindgen generate --library target\debug\nostr_sdk_ffi.dll --language python --no-format -o python\src\nostr-sdk\
 	cargo build --lib --release
 	copy target\release\nostr_sdk_ffi.dll python\src\nostr-sdk
 	del /F /Q python\dist\* 2>nul || exit /b 0

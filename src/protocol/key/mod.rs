@@ -86,7 +86,7 @@ impl Keys {
     /// Creates a schnorr signature of a message.
     ///
     /// This method use a random number generator that retrieves randomness from the operating system.
-    pub fn sign_schnorr(&self, message: &[u8]) -> Result<String> {
-        Ok(self.inner.sign_schnorr(message).to_string())
+    pub fn sign(&self, message: &[u8]) -> Result<String> {
+        Ok(self.inner.sign(message).to_string())
     }
 }

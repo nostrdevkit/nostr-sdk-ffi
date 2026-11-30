@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use futures_util::{Stream, StreamExt};
 use nostr::{event, types};
+use nostr_sdk::stream::NotificationStream;
 use nostr_sdk::{client, error};
 use tokio::sync::Mutex;
 use uniffi::{Object, Record};
@@ -17,13 +18,11 @@ use crate::protocol::types::RelayUrl;
 
 #[derive(Object)]
 pub struct ClientNotificationStream {
-    stream: Mutex<Pin<Box<dyn Stream<Item = client::ClientNotification> + Send>>>,
+    stream: Mutex<NotificationStream<client::ClientNotification>>,
 }
 
-impl From<Pin<Box<dyn Stream<Item = client::ClientNotification> + Send>>>
-    for ClientNotificationStream
-{
-    fn from(stream: Pin<Box<dyn Stream<Item = client::ClientNotification> + Send>>) -> Self {
+impl From<NotificationStream<client::ClientNotification>> for ClientNotificationStream {
+    fn from(stream: NotificationStream<client::ClientNotification>) -> Self {
         Self {
             stream: Mutex::new(stream),
         }

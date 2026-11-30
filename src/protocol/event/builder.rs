@@ -34,10 +34,10 @@ impl From<event::EventBuilder> for EventBuilder {
 #[uniffi::export]
 impl EventBuilder {
     /// Construct a generic event builder.
-    #[uniffi::constructor]
+    #[uniffi::constructor(default(content = ""))]
     pub fn new(kind: &Kind, content: &str) -> Self {
         Self {
-            inner: event::EventBuilder::new(**kind, content),
+            inner: event::EventBuilder::new(**kind).content(content),
         }
     }
 

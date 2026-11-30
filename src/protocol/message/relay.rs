@@ -12,6 +12,63 @@ use uniffi::{Enum, Object};
 use crate::error::Result;
 use crate::protocol::event::{Event, EventId};
 
+/// Machine-readable prefixes for `OK` and `CLOSED` relay messages
+#[derive(Enum)]
+pub enum MachineReadablePrefix {
+    /// Duplicate
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/01.md>
+    Duplicate,
+    /// POW
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/01.md>
+    Pow,
+    /// Blocked
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/01.md>
+    Blocked,
+    /// Rate limited
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/01.md>
+    RateLimited,
+    /// Invalid
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/01.md>
+    Invalid,
+    /// Error
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/01.md>
+    Error,
+    /// Unsupported
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/01.md>
+    Unsupported,
+    /// Authentication required
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/42.md>
+    AuthRequired,
+    /// Restricted
+    ///
+    /// <https://github.com/nostr-protocol/nips/blob/master/42.md>
+    Restricted,
+}
+
+impl From<MachineReadablePrefix> for message::MachineReadablePrefix {
+    fn from(prefix: MachineReadablePrefix) -> Self {
+        match prefix {
+            MachineReadablePrefix::Duplicate => Self::Duplicate,
+            MachineReadablePrefix::Pow => Self::Pow,
+            MachineReadablePrefix::Blocked => Self::Blocked,
+            MachineReadablePrefix::RateLimited => Self::RateLimited,
+            MachineReadablePrefix::Invalid => Self::Invalid,
+            MachineReadablePrefix::Error => Self::Error,
+            MachineReadablePrefix::Unsupported => Self::Unsupported,
+            MachineReadablePrefix::AuthRequired => Self::AuthRequired,
+            MachineReadablePrefix::Restricted => Self::Restricted,
+        }
+    }
+}
+
 #[derive(Enum)]
 pub enum RelayMessageEnum {
     EventMsg {
@@ -70,8 +127,10 @@ impl<'a> From<message::RelayMessage<'a>> for RelayMessageEnum {
             message::RelayMessage::Notice(message) => Self::Notice {
                 message: message.into_owned(),
             },
-            message::RelayMessage::EndOfStoredEvents(sub_id) => Self::EndOfStoredEvents {
-                subscription_id: sub_id.to_string(),
+            message::RelayMessage::EndOfStoredEvents {
+                subscription_id, ..
+            } => Self::EndOfStoredEvents {
+                subscription_id: subscription_id.to_string(),
             },
             message::RelayMessage::Ok {
                 event_id,

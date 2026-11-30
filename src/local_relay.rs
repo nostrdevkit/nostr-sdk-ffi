@@ -1,21 +1,23 @@
 use std::borrow::Cow;
 use std::fmt;
 use std::future::Future;
-use std::net::{IpAddr, SocketAddr};
+use std::net::IpAddr;
 use std::ops::Deref;
 use std::pin::Pin;
 use std::str::FromStr;
 use std::sync::Arc;
 
-use nostr::message::MachineReadablePrefix;
 use nostr::{event, filter};
 use nostr_sdk::local_relay;
 use uniffi::{Enum, Object, Record};
 
 use crate::database::{NostrDatabase, into_nostr_database};
 use crate::error::Result;
+use crate::net::SocketAddr;
 use crate::protocol::event::Event;
 use crate::protocol::filter::Filter;
+use crate::protocol::key::PublicKey;
+use crate::protocol::message::MachineReadablePrefix;
 use crate::protocol::types::RelayUrl;
 
 /// Rate limit
@@ -43,8 +45,11 @@ pub enum WritePolicyResult {
     Accept,
     /// Policy enforces that the event/query should be rejected
     Reject {
+        prefix: MachineReadablePrefix,
         /// The rejection message to be sent.
         message: String,
+        /// Indicates whether the operation was successful.
+        status: bool,
     },
 }
 
@@ -52,11 +57,37 @@ impl From<WritePolicyResult> for local_relay::WritePolicyResult {
     fn from(policy_result: WritePolicyResult) -> Self {
         match policy_result {
             WritePolicyResult::Accept => Self::Accept,
-            WritePolicyResult::Reject { message } => Self::Reject {
-                prefix: MachineReadablePrefix::Blocked,
+            WritePolicyResult::Reject {
+                prefix,
+                message,
+                status,
+            } => Self::Reject {
+                prefix: prefix.into(),
                 message: Cow::Owned(message),
-                status: false,
+                status,
             },
+        }
+    }
+}
+
+#[derive(Record)]
+pub struct LocalRelayPolicyContext {
+    /// The peer socket addr
+    pub addr: Arc<SocketAddr>,
+    /// The authenticated public key
+    ///
+    /// It's null if isn't authenticated
+    pub authenticated_public_key: Option<Arc<PublicKey>>,
+}
+
+impl From<local_relay::PolicyContext<'_>> for LocalRelayPolicyContext {
+    fn from(ctx: local_relay::PolicyContext<'_>) -> Self {
+        Self {
+            addr: Arc::new((*ctx.addr()).into()),
+            authenticated_public_key: ctx
+                .authenticated_public_key()
+                .copied()
+                .map(|p| Arc::new(p.into())),
         }
     }
 }
@@ -66,7 +97,11 @@ impl From<WritePolicyResult> for local_relay::WritePolicyResult {
 #[async_trait::async_trait]
 pub trait WritePolicy: Send + Sync {
     /// Check if the policy should accept an event
-    async fn admit_event(&self, event: Arc<Event>, socket_addr: String) -> WritePolicyResult;
+    async fn admit_event(
+        &self,
+        event: Arc<Event>,
+        ctx: LocalRelayPolicyContext,
+    ) -> WritePolicyResult;
 }
 
 struct WritePolicyAdapter(Arc<dyn WritePolicy>);
@@ -81,11 +116,11 @@ impl local_relay::WritePolicy for WritePolicyAdapter {
     fn admit_event<'a>(
         &'a self,
         event: &'a event::Event,
-        addr: &'a SocketAddr,
+        ctx: local_relay::PolicyContext<'a>,
     ) -> Pin<Box<dyn Future<Output = local_relay::WritePolicyResult> + Send + 'a>> {
         Box::pin(async move {
             self.0
-                .admit_event(Arc::new(event.clone().into()), addr.to_string())
+                .admit_event(Arc::new(event.clone().into()), ctx.into())
                 .await
                 .into()
         })
@@ -99,6 +134,8 @@ pub enum QueryPolicyResult {
     Accept,
     /// Reject the query
     Reject {
+        /// The reject message prefix.
+        prefix: MachineReadablePrefix,
         /// The reject message.
         message: String,
     },
@@ -108,8 +145,8 @@ impl From<QueryPolicyResult> for local_relay::QueryPolicyResult {
     fn from(policy_result: QueryPolicyResult) -> Self {
         match policy_result {
             QueryPolicyResult::Accept => Self::Accept,
-            QueryPolicyResult::Reject { message } => Self::Reject {
-                prefix: MachineReadablePrefix::Blocked,
+            QueryPolicyResult::Reject { prefix, message } => Self::Reject {
+                prefix: prefix.into(),
                 message: Cow::Owned(message),
             },
         }
@@ -121,7 +158,11 @@ impl From<QueryPolicyResult> for local_relay::QueryPolicyResult {
 #[async_trait::async_trait]
 pub trait QueryPolicy: Send + Sync {
     /// Check if the policy should accept a query
-    async fn admit_query(&self, query: Arc<Filter>, socket_addr: String) -> QueryPolicyResult;
+    async fn admit_query(
+        &self,
+        query: Arc<Filter>,
+        ctx: LocalRelayPolicyContext,
+    ) -> QueryPolicyResult;
 }
 
 struct QueryPolicyAdapter(Arc<dyn QueryPolicy>);
@@ -136,11 +177,11 @@ impl local_relay::QueryPolicy for QueryPolicyAdapter {
     fn admit_query<'a>(
         &'a self,
         query: &'a mut filter::Filter,
-        addr: &'a SocketAddr,
+        ctx: local_relay::PolicyContext<'a>,
     ) -> Pin<Box<dyn Future<Output = local_relay::QueryPolicyResult> + Send + 'a>> {
         Box::pin(async move {
             self.0
-                .admit_query(Arc::new(query.clone().into()), addr.to_string())
+                .admit_query(Arc::new(query.clone().into()), ctx.into())
                 .await
                 .into()
         })
@@ -150,20 +191,25 @@ impl local_relay::QueryPolicy for QueryPolicyAdapter {
 /// NIP42 mode
 #[derive(Enum)]
 pub enum LocalRelayBuilderNip42Mode {
+    /// Never require authentication
+    ///
+    /// Policies ask for it by rejecting with "auth-required" machine-readable prefix
+    OnDemand,
     /// Require authentication for writing
     Write,
     /// Require authentication for reading
     Read,
     /// Always require authentication
-    Both,
+    ReadAndWrite,
 }
 
 impl From<LocalRelayBuilderNip42Mode> for local_relay::LocalRelayBuilderNip42Mode {
     fn from(mode: LocalRelayBuilderNip42Mode) -> Self {
         match mode {
+            LocalRelayBuilderNip42Mode::OnDemand => Self::OnDemand,
             LocalRelayBuilderNip42Mode::Write => Self::Write,
             LocalRelayBuilderNip42Mode::Read => Self::Read,
-            LocalRelayBuilderNip42Mode::Both => Self::Both,
+            LocalRelayBuilderNip42Mode::ReadAndWrite => Self::ReadAndWrite,
         }
     }
 }
@@ -173,12 +219,15 @@ impl From<LocalRelayBuilderNip42Mode> for local_relay::LocalRelayBuilderNip42Mod
 pub struct LocalRelayBuilderNip42 {
     /// Mode
     pub mode: LocalRelayBuilderNip42Mode,
+
+    pub relay_url: Option<Arc<RelayUrl>>,
 }
 
 impl From<LocalRelayBuilderNip42> for local_relay::LocalRelayBuilderNip42 {
     fn from(value: LocalRelayBuilderNip42) -> Self {
         Self {
             mode: value.mode.into(),
+            relay_url: value.relay_url.map(|r| r.as_ref().deref().clone()),
         }
     }
 }
@@ -255,18 +304,10 @@ impl LocalRelayBuilder {
         builder
     }
 
-    /// Sets the maximum limit for the filter. If the filter's limit exceeds
-    /// this value, it will fallback to this number.
+    /// Sets the maximum limit for the filter. Defaults to 500
     pub fn max_filter_limit(&self, max: u64) -> Self {
         let mut builder = self.clone();
         builder.inner = builder.inner.max_filter_limit(max as usize);
-        builder
-    }
-
-    /// Sets the default filter limit when no limit is specified. Defaults 500.
-    pub fn default_filter_limit(&self, limit: u64) -> Self {
-        let mut builder = self.clone();
-        builder.inner = builder.inner.default_filter_limit(limit as usize);
         builder
     }
 
