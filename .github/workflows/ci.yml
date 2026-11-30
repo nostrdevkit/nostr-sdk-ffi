@@ -43,7 +43,7 @@ jobs:
         run: cargo test
 
       - name: Build host FFI and binding generator
-        run: cargo build --lib --bin uniffi-bindgen
+        run: cargo build --lib --bin uniffi-bindgen --features bindgen-cli
 
       - name: Upload host FFI
         uses: actions/upload-artifact@v7
@@ -168,7 +168,7 @@ jobs:
           key: swift-examples
 
       - name: Build host FFI and binding generator
-        run: cargo build --lib --bin uniffi-bindgen
+        run: cargo build --lib --bin uniffi-bindgen --features bindgen-cli
 
       - name: Generate Swift binding
         run: target/debug/uniffi-bindgen generate --library target/debug/libnostr_sdk_ffi.dylib --language swift --no-format -o target/uniffi/swift
