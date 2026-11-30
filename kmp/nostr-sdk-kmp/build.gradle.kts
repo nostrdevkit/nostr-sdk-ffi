@@ -27,14 +27,12 @@ kotlin {
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach {
         val platform = when (it.targetName) {
             "iosSimulatorArm64" -> "ios_simulator_arm64"
             "iosArm64" -> "ios_arm64"
-            "iosX64" -> "ios_x64"
             else -> error("Unsupported target $name")
         }
 

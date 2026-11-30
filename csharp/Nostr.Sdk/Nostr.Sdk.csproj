@@ -22,7 +22,7 @@
     <PackageTags>nostr protocol</PackageTags>
     <Copyright>2025 Yuki Kishimoto</Copyright>
     <Authors>Yuki Kishimoto</Authors>
-    <RuntimeIdentifiers>linux-x86;linux-x64;linux-arm;linux-arm64;linux-musl-x86;linux-musl-x64;linux-musl-arm;linux-musl-arm64;freebsd-x64;freebsd-arm64;osx-x64;osx-arm64;win-x86;win-x64;win-arm64;android-arm;android-arm64;android-x86;android-x64;ios-arm64;iossimulator-x64;iossimulator-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifiers>linux-x86;linux-x64;linux-arm;linux-arm64;linux-musl-x86;linux-musl-x64;linux-musl-arm;linux-musl-arm64;freebsd-x64;freebsd-arm64;osx-x64;osx-arm64;win-x86;win-x64;win-arm64;android-arm;android-arm64;android-x86;android-x64;ios-arm64;iossimulator-arm64</RuntimeIdentifiers>
   </PropertyGroup>
 
   <ItemGroup>
@@ -69,7 +69,6 @@
 
     <!-- iOS -->
     <Content Include="runtimes/ios-arm64/native/libnostr_sdk_ffi.a" Link="runtimes/ios-arm64/native/libnostr_sdk_ffi.a" Pack="true" PackagePath="runtimes/ios-arm64/native/libnostr_sdk_ffi.a" />
-    <Content Include="runtimes/iossimulator-x64/native/libnostr_sdk_ffi.a" Link="runtimes/iossimulator-x64/native/libnostr_sdk_ffi.a" Pack="true" PackagePath="runtimes/iossimulator-x64/native/libnostr_sdk_ffi.a" />
     <Content Include="runtimes/iossimulator-arm64/native/libnostr_sdk_ffi.a" Link="runtimes/iossimulator-arm64/native/libnostr_sdk_ffi.a" Pack="true" PackagePath="runtimes/iossimulator-arm64/native/libnostr_sdk_ffi.a" />
   </ItemGroup>
 

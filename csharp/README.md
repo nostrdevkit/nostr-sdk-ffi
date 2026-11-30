@@ -15,7 +15,7 @@ The following OS and architectures are supported:
 | OS            | x86_64 | aarch64 | armv7 | i686 |
 |---------------|--------|---------|-------|------|
 | Android       | ✅      | ✅       | ✅     | ✅    |
-| iOS           | ✅      | ✅       | ❌     | ❌    |
+| iOS           | ❌      | ✅       | ❌     | ❌    |
 | Linux (GLIBC) | ✅      | ✅       | ✅     | ✅    |
 | Linux (MUSL)  | ✅      | ✅       | ✅     | ✅    |
 | FreeBSD       | ✅      | ✅       | ❌     | ❌    |

@@ -21,7 +21,6 @@ jobs:
       matrix:
         target:
           - aarch64-apple-ios
-          - x86_64-apple-ios
           - aarch64-apple-ios-sim
     steps:
     - name: Checkout
@@ -46,32 +45,15 @@ jobs:
         path: target/${{ matrix.target }}/release/libnostr_sdk_ffi.a
 
   merge:
-    name: Build iOS universal libraries
+    name: Copy iOS libraries
     runs-on: macos-latest
     needs: build
     steps:
-    - name: Get aarch64-apple-ios library
-      uses: actions/download-artifact@v8
-      with:
-        name: nostr-sdk-ffi-aarch64-apple-ios
-        path: aarch64-apple-ios
-
-    - name: Get x86_64-apple-ios library
-      uses: actions/download-artifact@v8
-      with:
-        name: nostr-sdk-ffi-x86_64-apple-ios
-        path: x86_64-apple-ios
-
     - name: Get aarch64-apple-ios-sim library
       uses: actions/download-artifact@v8
       with:
         name: nostr-sdk-ffi-aarch64-apple-ios-sim
-        path: aarch64-apple-ios-sim
-
-    - name: Build iOS universal simulator
-      run: |
-        mkdir -p ios-universal-sim
-        lipo -create -output ios-universal-sim/libnostr_sdk_ffi.a aarch64-apple-ios-sim/libnostr_sdk_ffi.a x86_64-apple-ios/libnostr_sdk_ffi.a
+        path: ios-universal-sim
 
     - name: Archive release
       uses: actions/upload-artifact@v7

@@ -24,10 +24,8 @@ cp "${TARGET_DIR}/x86_64-linux-android/release/libnostr_sdk_ffi.so" "${RUNTIME_D
 # Copy iOS binaries
 mkdir -p "${RUNTIME_DIR}/ios-arm64/native/"
 mkdir -p "${RUNTIME_DIR}/iossimulator-arm64/native/"
-mkdir -p "${RUNTIME_DIR}/iossimulator-x64/native/"
 cp "${TARGET_DIR}/aarch64-apple-ios/release/libnostr_sdk_ffi.a" "${RUNTIME_DIR}/ios-arm64/native/"
 cp "${TARGET_DIR}/aarch64-apple-ios-sim/release/libnostr_sdk_ffi.a" "${RUNTIME_DIR}/iossimulator-arm64/native/"
-cp "${TARGET_DIR}/x86_64-apple-ios/release/libnostr_sdk_ffi.a" "${RUNTIME_DIR}/iossimulator-x64/native/"
 
 # Copy macOS binaries
 mkdir -p "${RUNTIME_DIR}/osx-x64/native/"

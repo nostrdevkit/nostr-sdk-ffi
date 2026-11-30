@@ -32,10 +32,8 @@ cp "${TARGET_DIR}/x86_64-linux-android/release/libnostr_sdk_ffi.so" "${ANDROID_M
 # Copy iOS binaries
 mkdir -p "${SRC_DIR}/lib/ios-arm64/"
 mkdir -p "${SRC_DIR}/lib/ios-simulator-arm64/"
-mkdir -p "${SRC_DIR}/lib/ios-simulator-x64/"
 cp "${TARGET_DIR}/aarch64-apple-ios/release/libnostr_sdk_ffi.a" "${SRC_DIR}/lib/ios-arm64/"
 cp "${TARGET_DIR}/aarch64-apple-ios-sim/release/libnostr_sdk_ffi.a" "${SRC_DIR}/lib/ios-simulator-arm64/"
-cp "${TARGET_DIR}/x86_64-apple-ios/release/libnostr_sdk_ffi.a" "${SRC_DIR}/lib/ios-simulator-x64/"
 
 # Copy macos binaries
 mkdir -p "${JVM_MAIN_DIR}/resources/darwin-x86-64/"

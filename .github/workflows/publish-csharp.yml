@@ -89,11 +89,6 @@ jobs:
 
     - uses: actions/download-artifact@v8
       with:
-        name: nostr-sdk-ffi-x86_64-apple-ios
-        path: target/x86_64-apple-ios/release/
-
-    - uses: actions/download-artifact@v8
-      with:
         name: nostr-sdk-ffi-x86_64-apple-darwin
         path: target/x86_64-apple-darwin/release/
 

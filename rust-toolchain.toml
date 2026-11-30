@@ -24,7 +24,6 @@ targets = [
 
     # Apple
     "aarch64-apple-ios",                # iOS arm64
-    "x86_64-apple-ios",                 # iOS x86_64
     "aarch64-apple-ios-sim",            # simulator mac M1
     "aarch64-apple-darwin",             # mac M1
     "x86_64-apple-darwin",              # mac x86_64
