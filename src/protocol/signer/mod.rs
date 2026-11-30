@@ -38,8 +38,7 @@ pub trait NostrSigner: Send + Sync {
 }
 
 #[uniffi::export(with_foreign)]
-#[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-#[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+#[async_trait::async_trait]
 pub trait AsyncNostrSigner: Send + Sync {
     /// Get signer public key
     async fn get_public_key_async(&self) -> Result<Option<Arc<PublicKey>>>;
@@ -124,7 +123,6 @@ mod inner {
 
     use super::{IntermediateAsyncNostrSigner, IntermediateNostrSigner};
     use crate::error::MiddleError;
-    use crate::future::assume_send;
 
     impl GetPublicKey for IntermediateNostrSigner {
         type Error = Error;
@@ -138,8 +136,7 @@ mod inner {
         }
     }
 
-    #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
-    #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+    #[async_trait]
     impl AsyncGetPublicKey for IntermediateAsyncNostrSigner {
         type Error = Error;
 
@@ -147,7 +144,7 @@ mod inner {
             &self,
         ) -> Pin<Box<dyn Future<Output = Result<PublicKey, Self::Error>> + Send + '_>> {
             Box::pin(async move {
-                let public_key = assume_send(self.inner.get_public_key_async())
+                let public_key = (self.inner.get_public_key_async())
                     .await
                     .map_err(|e| Error::other(MiddleError::from(e)))?
                     .ok_or_else(|| {
@@ -172,8 +169,7 @@ mod inner {
         }
     }
 
-    #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
-    #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+    #[async_trait]
     impl AsyncSignEvent for IntermediateAsyncNostrSigner {
         type Error = Error;
 
@@ -183,7 +179,7 @@ mod inner {
         ) -> Pin<Box<dyn Future<Output = Result<Event, Self::Error>> + Send + '_>> {
             Box::pin(async move {
                 let unsigned = Arc::new(unsigned.into());
-                let event = assume_send(self.inner.sign_event_async(unsigned))
+                let event = (self.inner.sign_event_async(unsigned))
                     .await
                     .map_err(|e| Error::other(MiddleError::from(e)))?
                     .ok_or_else(|| {
@@ -221,8 +217,7 @@ mod inner {
         }
     }
 
-    #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
-    #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+    #[async_trait]
     impl AsyncNip04 for IntermediateAsyncNostrSigner {
         type Error = Error;
 
@@ -233,10 +228,9 @@ mod inner {
         ) -> Pin<Box<dyn Future<Output = Result<String, Self::Error>> + Send + 'a>> {
             Box::pin(async move {
                 let public_key = Arc::new((*public_key).into());
-                assume_send(
-                    self.inner
-                        .nip04_encrypt_async(public_key, content.to_string()),
-                )
+                (self
+                    .inner
+                    .nip04_encrypt_async(public_key, content.to_string()))
                 .await
                 .map_err(|e| Error::other(MiddleError::from(e)))
             })
@@ -249,10 +243,9 @@ mod inner {
         ) -> Pin<Box<dyn Future<Output = Result<String, Self::Error>> + Send + 'a>> {
             Box::pin(async move {
                 let public_key = Arc::new((*public_key).into());
-                assume_send(
-                    self.inner
-                        .nip04_decrypt_async(public_key, content.to_string()),
-                )
+                (self
+                    .inner
+                    .nip04_decrypt_async(public_key, content.to_string()))
                 .await
                 .map_err(|e| Error::other(MiddleError::from(e)))
             })
@@ -286,8 +279,7 @@ mod inner {
         }
     }
 
-    #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
-    #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+    #[async_trait]
     impl AsyncNip44 for IntermediateAsyncNostrSigner {
         type Error = Error;
 
@@ -298,10 +290,9 @@ mod inner {
         ) -> Pin<Box<dyn Future<Output = Result<String, Self::Error>> + Send + 'a>> {
             Box::pin(async move {
                 let public_key = Arc::new((*public_key).into());
-                assume_send(
-                    self.inner
-                        .nip44_encrypt_async(public_key, content.to_string()),
-                )
+                (self
+                    .inner
+                    .nip44_encrypt_async(public_key, content.to_string()))
                 .await
                 .map_err(|e| Error::other(MiddleError::from(e)))
             })
@@ -314,10 +305,9 @@ mod inner {
         ) -> Pin<Box<dyn Future<Output = Result<String, Self::Error>> + Send + 'a>> {
             Box::pin(async move {
                 let public_key = Arc::new((*public_key).into());
-                assume_send(
-                    self.inner
-                        .nip44_decrypt_async(public_key, content.to_string()),
-                )
+                (self
+                    .inner
+                    .nip44_decrypt_async(public_key, content.to_string()))
                 .await
                 .map_err(|e| Error::other(MiddleError::from(e)))
             })

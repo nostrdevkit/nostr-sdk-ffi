@@ -17,10 +17,6 @@ Learn more at <https://nostrdevkit.org>.
     - KMP: https://central.sonatype.com/artifact/org.nostrdevkit/nostr-sdk-kmp
 - Swift: https://github.com/nostrdevkit/nostr-sdk-swift
 - C#: https://www.nuget.org/packages/Nostr.Sdk
-- JavaScript/TypeScript:
-    - Web: https://www.npmjs.com/package/@nostrdevkit/nostr-sdk-web
-    - Node.js: https://www.npmjs.com/package/@nostrdevkit/nostr-sdk-node
-    - React Native: https://www.npmjs.com/package/@nostrdevkit/nostr-sdk-react-native
 
 ## State
 

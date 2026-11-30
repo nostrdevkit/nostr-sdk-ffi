@@ -5,10 +5,8 @@
 use std::sync::Arc;
 
 #[cfg(feature = "lmdb")]
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use nostr_lmdb::NostrLmdb as InnerNostrLmdb;
 #[cfg(feature = "ndb")]
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use nostr_ndb::NdbDatabase as InnerNdbDatabase;
 use nostr_sdk::prelude::{self, IntoNostrDatabase};
 use uniffi::{Enum, Object, Record};
@@ -16,20 +14,12 @@ use uniffi::{Enum, Object, Record};
 mod macros;
 mod traits;
 
-#[cfg(all(
-    feature = "native",
-    not(target_arch = "wasm32"),
-    any(feature = "lmdb", feature = "ndb")
-))]
+#[cfg(any(feature = "lmdb", feature = "ndb"))]
 pub(crate) use self::macros::export_nostr_database;
 pub(crate) use self::macros::impl_nostr_database;
 use self::traits::IntermediateNostrDatabase;
 pub use self::traits::NostrDatabase;
-#[cfg(all(
-    feature = "native",
-    not(target_arch = "wasm32"),
-    any(feature = "lmdb", feature = "ndb")
-))]
+#[cfg(any(feature = "lmdb", feature = "ndb"))]
 use crate::error::Result;
 
 #[derive(Record)]
@@ -187,13 +177,13 @@ pub(crate) fn from_nostr_database(
 }
 
 /// LMDB database backend.
-#[cfg(all(feature = "lmdb", feature = "native", not(target_arch = "wasm32")))]
+#[cfg(feature = "lmdb")]
 #[derive(Object)]
 pub struct NostrLmdb {
     inner: InnerNostrLmdb,
 }
 
-#[cfg(all(feature = "lmdb", feature = "native", not(target_arch = "wasm32")))]
+#[cfg(feature = "lmdb")]
 #[uniffi::export(async_runtime = "tokio")]
 impl NostrLmdb {
     /// Open an LMDB database.
@@ -205,17 +195,17 @@ impl NostrLmdb {
     }
 }
 
-#[cfg(all(feature = "lmdb", feature = "native", not(target_arch = "wasm32")))]
+#[cfg(feature = "lmdb")]
 export_nostr_database!(NostrLmdb, |database| &database.inner);
 
 /// nostrdb database backend.
-#[cfg(all(feature = "ndb", feature = "native", not(target_arch = "wasm32")))]
+#[cfg(feature = "ndb")]
 #[derive(Object)]
 pub struct NdbDatabase {
     inner: InnerNdbDatabase,
 }
 
-#[cfg(all(feature = "ndb", feature = "native", not(target_arch = "wasm32")))]
+#[cfg(feature = "ndb")]
 #[uniffi::export]
 impl NdbDatabase {
     /// Open a nostrdb database.
@@ -227,5 +217,5 @@ impl NdbDatabase {
     }
 }
 
-#[cfg(all(feature = "ndb", feature = "native", not(target_arch = "wasm32")))]
+#[cfg(feature = "ndb")]
 export_nostr_database!(NdbDatabase, |database| &database.inner);

@@ -12,28 +12,21 @@ mod client;
 mod connect;
 mod database;
 mod error;
-mod future;
 mod gossip;
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 mod local_relay;
 #[cfg(feature = "logger")]
 mod logger;
 mod monitor;
 mod negentropy;
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 mod net;
 #[cfg(feature = "nwc")]
 mod nwc;
 mod parser;
 mod policy;
 mod protocol;
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 mod proxy;
 mod relay;
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 mod transport;
-#[cfg(target_arch = "wasm32")]
-mod wasm32_time;
 
 /// Get git hash version of library
 #[uniffi::export]

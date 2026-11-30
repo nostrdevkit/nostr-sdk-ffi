@@ -17,10 +17,8 @@ use crate::error::{NostrSdkError, Result};
 use crate::gossip::NostrGossip;
 use crate::monitor::Monitor;
 use crate::policy::{AdmitPolicy, FFI2RustAdmitPolicy};
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use crate::proxy::Proxy;
 use crate::relay::RelayLimits;
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use crate::transport::websocket::{CustomWebSocketTransport, FFI2RustWebSocketTransport};
 
 /// Max number of relays to use for gossip
@@ -384,7 +382,6 @@ impl ClientBuilder {
     }
 }
 
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 #[uniffi::export]
 impl ClientBuilder {
     /// Set proxy

@@ -47,8 +47,7 @@ impl AdmitStatus {
 // NOTE: for some reason the `#[uniffi::export(with_foreign)]` not allow to simply wrap `Result<Arc<T>>`, but wants a `Result<Option<Arc<T>>>`.
 // TODO: when will be possible, remove the `Option` and keep just the `Result`.
 #[uniffi::export(with_foreign)]
-#[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-#[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+#[async_trait::async_trait]
 pub trait AdmitPolicy: Send + Sync {
     /// Admit connecting to a relay
     ///
@@ -90,7 +89,6 @@ mod inner {
 
     use super::FFI2RustAdmitPolicy;
     use crate::error::MiddleError;
-    use crate::future::assume_send;
 
     impl AdmitPolicy for FFI2RustAdmitPolicy {
         fn admit_connection<'a>(
@@ -98,10 +96,9 @@ mod inner {
             relay_url: &'a RelayUrl,
         ) -> Pin<Box<dyn Future<Output = Result<AdmitStatus, Error>> + Send + 'a>> {
             Box::pin(async move {
-                let status = assume_send(
-                    self.inner
-                        .admit_connection(Arc::new(relay_url.clone().into())),
-                )
+                let status = (self
+                    .inner
+                    .admit_connection(Arc::new(relay_url.clone().into())))
                 .await
                 .map_err(MiddleError::from)
                 .map_err(Error::other)?;
@@ -121,7 +118,7 @@ mod inner {
         ) -> Pin<Box<dyn Future<Output = Result<AdmitStatus, Error>> + Send + 'a>> {
             Box::pin(async move {
                 let event = Arc::new(event.clone().into());
-                let status = assume_send(self.inner.admit_event(
+                let status = (self.inner.admit_event(
                     Arc::new(relay_url.clone().into()),
                     subscription_id.to_string(),
                     event,

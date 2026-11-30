@@ -84,8 +84,7 @@ impl From<relay::Relay> for Relay {
     }
 }
 
-#[cfg_attr(not(target_arch = "wasm32"), uniffi::export(async_runtime = "tokio"))]
-#[cfg_attr(target_arch = "wasm32", uniffi::export)]
+#[uniffi::export(async_runtime = "tokio")]
 impl Relay {
     /// Get relay url
     pub fn url(&self) -> RelayUrl {

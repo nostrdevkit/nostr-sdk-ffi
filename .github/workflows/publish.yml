@@ -31,11 +31,6 @@ on:
         required: true
         type: boolean
         default: true
-      javascript:
-        description: 'Build JavaScript'
-        required: true
-        type: boolean
-        default: true
       swift:
         description: 'Build Swift'
         required: true
@@ -194,25 +189,6 @@ jobs:
       publish: ${{ inputs.publish }}
     secrets:
       PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
-
-  publish-javascript:
-    name: Publish JavaScript
-    permissions:
-      contents: read
-      id-token: write
-    needs:
-      - build-android
-      - build-ios
-      - build-linux
-      - build-macos
-      - build-windows
-    if: ${{ inputs.javascript }}
-    uses: ./.github/workflows/publish-javascript.yml
-    with:
-      ref: ${{ inputs.ref }}
-      publish: ${{ inputs.publish }}
-    secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   publish-swift:
     name: Publish Swift

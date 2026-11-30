@@ -41,8 +41,7 @@ impl From<prelude::DatabaseEventStatus> for DatabaseEventStatus {
 }
 
 #[uniffi::export(with_foreign)]
-#[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-#[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+#[async_trait::async_trait]
 pub trait NostrDatabase: Send + Sync {
     /// Name of backend
     fn backend(&self) -> String;
@@ -100,7 +99,6 @@ mod inner {
 
     use super::IntermediateNostrDatabase;
     use crate::error::MiddleError;
-    use crate::future::assume_send;
 
     impl NostrDatabase for IntermediateNostrDatabase {
         fn backend(&self) -> &'static str {
@@ -116,7 +114,7 @@ mod inner {
             event: &'a Event,
         ) -> Pin<Box<dyn Future<Output = Result<SaveEventStatus, Error>> + Send + 'a>> {
             Box::pin(async move {
-                let status = assume_send(self.inner.save_event(Arc::new(event.to_owned().into())))
+                let status = (self.inner.save_event(Arc::new(event.to_owned().into())))
                     .await
                     .map_err(|e| Error::other(MiddleError::from(e)))?
                     .ok_or_else(|| {
@@ -131,7 +129,7 @@ mod inner {
             event_id: &'a EventId,
         ) -> Pin<Box<dyn Future<Output = Result<DatabaseEventStatus, Error>> + Send + 'a>> {
             Box::pin(async move {
-                assume_send(self.inner.check_id(Arc::new((*event_id).into())))
+                (self.inner.check_id(Arc::new((*event_id).into())))
                     .await
                     .map(|s| s.into())
                     .map_err(|e| Error::other(MiddleError::from(e)))
@@ -143,12 +141,10 @@ mod inner {
             event_id: &'a EventId,
         ) -> Pin<Box<dyn Future<Output = Result<Option<Event>, Error>> + Send + 'a>> {
             Box::pin(async move {
-                Ok(
-                    assume_send(self.inner.event_by_id(Arc::new((*event_id).into())))
-                        .await
-                        .map_err(|e| Error::other(MiddleError::from(e)))?
-                        .map(|e| e.as_ref().deref().clone()),
-                )
+                Ok((self.inner.event_by_id(Arc::new((*event_id).into())))
+                    .await
+                    .map_err(|e| Error::other(MiddleError::from(e)))?
+                    .map(|e| e.as_ref().deref().clone()))
             })
         }
 
@@ -157,7 +153,7 @@ mod inner {
             filter: Filter,
         ) -> Pin<Box<dyn Future<Output = Result<usize, Error>> + Send + '_>> {
             Box::pin(async move {
-                let res = assume_send(self.inner.count(Arc::new(filter.into())))
+                let res = (self.inner.count(Arc::new(filter.into())))
                     .await
                     .map_err(|e| Error::other(MiddleError::from(e)))?;
                 Ok(res as usize)
@@ -171,7 +167,7 @@ mod inner {
             Box::pin(async move {
                 let mut events = BTreeSet::new();
 
-                let output = assume_send(self.inner.query(Arc::new(filter.into())))
+                let output = (self.inner.query(Arc::new(filter.into())))
                     .await
                     .map_err(|e| Error::other(MiddleError::from(e)))?;
 
@@ -187,7 +183,7 @@ mod inner {
             filter: Filter,
         ) -> Pin<Box<dyn Future<Output = Result<(), Error>> + Send + '_>> {
             Box::pin(async move {
-                assume_send(self.inner.delete_events(Arc::new(filter.into())))
+                (self.inner.delete_events(Arc::new(filter.into())))
                     .await
                     .map_err(|e| Error::other(MiddleError::from(e)))
             })
@@ -195,7 +191,7 @@ mod inner {
 
         fn wipe(&self) -> Pin<Box<dyn Future<Output = Result<(), Error>> + Send + '_>> {
             Box::pin(async move {
-                assume_send(self.inner.wipe())
+                (self.inner.wipe())
                     .await
                     .map_err(|e| Error::other(MiddleError::from(e)))
             })

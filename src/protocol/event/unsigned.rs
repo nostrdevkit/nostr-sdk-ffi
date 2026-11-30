@@ -40,8 +40,7 @@ impl From<event::UnsignedEvent> for UnsignedEvent {
     }
 }
 
-#[cfg_attr(not(target_arch = "wasm32"), uniffi::export(async_runtime = "tokio"))]
-#[cfg_attr(target_arch = "wasm32", uniffi::export)]
+#[uniffi::export(async_runtime = "tokio")]
 impl UnsignedEvent {
     /// Ensure the event has an `id` field set
     #[inline]

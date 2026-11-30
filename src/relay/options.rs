@@ -9,7 +9,6 @@ use nostr_sdk::{prelude, relay};
 use uniffi::{Enum, Object};
 
 use super::RelayLimits;
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 use crate::proxy::Proxy;
 
 /// `Relay` options
@@ -103,7 +102,6 @@ impl RelayOptions {
     }
 }
 
-#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 #[uniffi::export]
 impl RelayOptions {
     /// Set proxy

@@ -28,7 +28,6 @@ default = [
     "gossip-sqlite",
     "lmdb",
     "logger",
-    "native",
 ]
 nip04 = ["nostr/nip04"]
 nip06 = ["nostr/nip06"]
@@ -45,7 +44,6 @@ lmdb = ["dep:nostr-lmdb"]
 ndb = ["dep:nostr-ndb"]
 logger = ["dep:tracing", "dep:tracing-subscriber"]
 bindgen-cli = ["uniffi/cli"]
-native = []
 
 [dependencies]
 async-trait = "0.1.92"
@@ -56,28 +54,16 @@ nostr-connect = { version = "0.45.2", optional = true }
 nostr-database = { version = "0.45.2" }
 nostr-gossip = { version = "0.45.1" }
 nostr-gossip-memory = { version = "0.45.1" }
-nostr-sdk = { version = "0.45.6", default-features = false }
+nostr-gossip-sqlite = { version = "0.45.1", optional = true }
+nostr-lmdb = { version = "0.45.3", optional = true }
+nostr-ndb = { version = "0.45.2", optional = true }
+nostr-sdk = { version = "0.45.6", features = ["local-relay", "ring", "rustls-tls-webpki-roots"] }
 nwc = { version = "0.45.2", optional = true }
 serde_json = "1.0.154"
 tokio = { version = "=1.49.0", default-features = false, features = ["sync"] }
 tracing = { version = "0.1.41", features = ["std"], optional = true }
 tracing-subscriber = { version = "0.3.20", optional = true }
-uniffi = "=0.31.2"
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-nostr-gossip-sqlite = { version = "0.45.1", optional = true }
-nostr-lmdb = { version = "0.45.3", optional = true }
-nostr-ndb = { version = "0.45.2", optional = true }
-nostr-sdk = { version = "0.45.6", features = ["local-relay", "ring", "rustls-tls-webpki-roots"] }
 uniffi = { version = "=0.31.2", features = ["tokio"] }
-
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-getrandom2 = { package = "getrandom", version = "=0.2.17", features = ["js"] }
-getrandom3 = { package = "getrandom", version = "=0.3.2", features = ["wasm_js"] }
-getrandom4 = { package = "getrandom", version = "=0.4.2", features = ["wasm_js"] }
-uniffi = { version = "=0.31.2", features = ["wasm-unstable-single-threaded"] }
-universal-time = "0.3.1"
-web-time = "1.1.0"
 
 [target.'cfg(target_os = "android")'.dependencies]
 paranoid-android = "0.2"

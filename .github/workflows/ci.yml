@@ -36,9 +36,6 @@ jobs:
       - name: Check
         run: cargo check
 
-      - name: Check wasm32 target
-        run: cargo check --target wasm32-unknown-unknown
-
       - name: Clippy
         run: cargo clippy -- -D warnings
 
@@ -99,17 +96,6 @@ jobs:
           cache: pip
           cache-dependency-path: python/requirements-dev.txt
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: js/package-lock.json
-
-      - name: Install JavaScript dependencies
-        working-directory: js
-        run: npm ci
-
       - name: Install external binding generators
         run: |
           cargo install uniffi-bindgen-cs --git https://github.com/nostrdevkit/uniffi-bindgen-cs --branch trait-impls
@@ -167,65 +153,6 @@ jobs:
           LD_LIBRARY_PATH="$GITHUB_WORKSPACE/target/debug" dotnet run --project csharp/Examples/Keys/Keys.csproj --no-build
           test -s csharp/Nostr.Sdk/bin/Debug/net6.0/Nostr.Sdk.xml
           python -c 'import xml.etree.ElementTree as ET; ET.parse("csharp/Nostr.Sdk/bin/Debug/net6.0/Nostr.Sdk.xml")'
-
-      - name: Patch JavaScript binding generator
-        run: node js/scripts/patch-ubrn.mjs
-
-      - name: Check Node.js example
-        working-directory: js/node
-        env:
-          NOSTR_SDK_FFI_LIBRARY: ${{ github.workspace }}/target/debug/libnostr_sdk_ffi.so
-        run: |
-          npm run clean
-          npm run generate
-          npm run compile
-          node scripts/package-native.mjs linux-x64-gnu ../../target/debug/libnostr_sdk_ffi.so
-          mkdir -p node_modules/@nostrdevkit
-          rm -rf node_modules/@nostrdevkit/nostr-sdk-node-linux-x64-gnu
-          ln -s "$GITHUB_WORKSPACE/js/node/platforms/linux-x64-gnu" node_modules/@nostrdevkit/nostr-sdk-node-linux-x64-gnu
-          npm test
-
-      - name: Check React Native example
-        working-directory: js/react-native
-        env:
-          NOSTR_SDK_FFI_LIBRARY: ${{ github.workspace }}/target/debug/libnostr_sdk_ffi.so
-        run: |
-          npm run clean
-          npm run generate
-          npm run check:examples
-
-  web:
-    name: Web example
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Rust Cache
-        uses: Swatinem/rust-cache@v2.9.1
-        with:
-          key: web-examples
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: js/package-lock.json
-
-      - name: Install wasm-bindgen CLI
-        run: cargo install wasm-bindgen-cli --version 0.2.121 --locked
-
-      - name: Install JavaScript dependencies
-        working-directory: js
-        run: npm ci
-
-      - name: Build and run Web example
-        working-directory: js/web
-        run: |
-          npm run build
-          npm test
 
   swift:
     name: Swift example

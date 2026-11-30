@@ -30,8 +30,7 @@ impl From<Pin<Box<dyn Stream<Item = client::ClientNotification> + Send>>>
     }
 }
 
-#[cfg_attr(not(target_arch = "wasm32"), uniffi::export(async_runtime = "tokio"))]
-#[cfg_attr(target_arch = "wasm32", uniffi::export)]
+#[uniffi::export(async_runtime = "tokio")]
 impl ClientNotificationStream {
     /// Consumes the next item from the stream.
     ///
@@ -87,8 +86,7 @@ impl From<Pin<Box<dyn Stream<Item = (types::RelayUrl, Result<event::Event, error
     }
 }
 
-#[cfg_attr(not(target_arch = "wasm32"), uniffi::export(async_runtime = "tokio"))]
-#[cfg_attr(target_arch = "wasm32", uniffi::export)]
+#[uniffi::export(async_runtime = "tokio")]
 impl ClientEventStream {
     /// Consumes the next item from the stream.
     ///

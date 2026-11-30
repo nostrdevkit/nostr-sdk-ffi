@@ -11,8 +11,7 @@ macro_rules! impl_nostr_database {
 
     (@impl [$($attr:tt)*] $trait:path, $type:ty, |$database:ident| $inner:expr) => {
         $($attr)*
-        #[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-        #[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+        #[async_trait::async_trait]
         impl $trait for $type {
             fn backend(&self) -> String {
                 let $database = self;
@@ -95,21 +94,13 @@ macro_rules! impl_nostr_database {
     };
 }
 
-#[cfg(all(
-    feature = "native",
-    not(target_arch = "wasm32"),
-    any(feature = "lmdb", feature = "ndb")
-))]
+#[cfg(any(feature = "lmdb", feature = "ndb"))]
 macro_rules! export_nostr_database {
     ($type:ty, |$database:ident| $inner:expr) => {
         $crate::database::impl_nostr_database!(
             @impl
             [
-                #[cfg_attr(
-                    not(target_arch = "wasm32"),
-                    uniffi::export(async_runtime = "tokio")
-                )]
-                #[cfg_attr(target_arch = "wasm32", uniffi::export)]
+                #[uniffi::export(async_runtime = "tokio")]
             ]
             NostrDatabase,
             $type,
@@ -118,10 +109,6 @@ macro_rules! export_nostr_database {
     };
 }
 
-#[cfg(all(
-    feature = "native",
-    not(target_arch = "wasm32"),
-    any(feature = "lmdb", feature = "ndb")
-))]
+#[cfg(any(feature = "lmdb", feature = "ndb"))]
 pub(crate) use export_nostr_database;
 pub(crate) use impl_nostr_database;

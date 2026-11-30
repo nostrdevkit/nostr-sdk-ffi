@@ -83,8 +83,7 @@ pub trait PowAdapter: Send + Sync {
 
 /// A trait for custom Proof of Work computation.
 #[uniffi::export(with_foreign)]
-#[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-#[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+#[async_trait::async_trait]
 pub trait AsyncPowAdapter: Send + Sync {
     /// Computes Proof of Work for an unsigned event to meet the target
     /// difficulty.
@@ -141,7 +140,6 @@ mod inner {
 
     use super::{IntermediateAsyncPowAdapter, IntermediatePowAdapter};
     use crate::error::{MiddleError, NostrSdkError};
-    use crate::future::assume_send;
 
     impl PowAdapter for IntermediatePowAdapter {
         type Error = NostrSdkError;
@@ -160,8 +158,7 @@ mod inner {
         }
     }
 
-    #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
-    #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+    #[async_trait]
     impl AsyncPowAdapter for IntermediateAsyncPowAdapter {
         type Error = NostrSdkError;
 
@@ -172,7 +169,9 @@ mod inner {
         ) -> Pin<Box<dyn Future<Output = Result<UnsignedEvent, Self::Error>> + Send + '_>> {
             Box::pin(async move {
                 let unsigned = Arc::new(unsigned.into());
-                let output = assume_send(self.inner.compute_async(unsigned, difficulty.get()))
+                let output = self
+                    .inner
+                    .compute_async(unsigned, difficulty.get())
                     .await
                     .map_err(MiddleError::from)?
                     .ok_or_else(|| MiddleError::new("Received None instead of unsigned event"))?;

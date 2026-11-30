@@ -118,8 +118,7 @@ macro_rules! impl_async_nostr_signer {
 
     (@impl [$($attr:tt)*] $trait:path, $type:ty, |$signer:ident| $inner:expr) => {
         $($attr)*
-        #[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-        #[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+        #[async_trait::async_trait]
         impl $trait for $type {
             async fn get_public_key_async(
                 &self,
@@ -128,8 +127,8 @@ macro_rules! impl_async_nostr_signer {
                 let $signer = self;
                 let signer = $inner;
                 Ok(Some(::std::sync::Arc::new(
-                    $crate::future::assume_send(
-                        ::nostr::key::AsyncGetPublicKey::get_public_key_async(signer),
+                    (
+                        ::nostr::key::AsyncGetPublicKey::get_public_key_async(signer)
                     )
                     .await?
                     .into(),
@@ -144,11 +143,11 @@ macro_rules! impl_async_nostr_signer {
                 let $signer = self;
                 let signer = $inner;
                 Ok(Some(::std::sync::Arc::new(
-                    $crate::future::assume_send(
+                    (
                         ::nostr::event::AsyncSignEvent::sign_event_async(
                             signer,
                             (**unsigned_event).clone(),
-                        ),
+                        )
                     )
                     .await?
                     .into(),
@@ -162,12 +161,12 @@ macro_rules! impl_async_nostr_signer {
             ) -> $crate::error::Result<String> {
                 let $signer = self;
                 let signer = $inner;
-                Ok($crate::future::assume_send(
+                Ok((
                     <_ as ::nostr::nips::nip04::AsyncNip04>::nip04_encrypt_async(
                         signer,
                         &**public_key,
                         &content,
-                    ),
+                    )
                 )
                 .await?)
             }
@@ -179,12 +178,12 @@ macro_rules! impl_async_nostr_signer {
             ) -> $crate::error::Result<String> {
                 let $signer = self;
                 let signer = $inner;
-                Ok($crate::future::assume_send(
+                Ok((
                     <_ as ::nostr::nips::nip04::AsyncNip04>::nip04_decrypt_async(
                         signer,
                         &**public_key,
                         &encrypted_content,
-                    ),
+                    )
                 )
                 .await?)
             }
@@ -196,12 +195,12 @@ macro_rules! impl_async_nostr_signer {
             ) -> $crate::error::Result<String> {
                 let $signer = self;
                 let signer = $inner;
-                Ok($crate::future::assume_send(
+                Ok((
                     <_ as ::nostr::nips::nip44::AsyncNip44>::nip44_encrypt_async(
                         signer,
                         &**public_key,
                         &content,
-                    ),
+                    )
                 )
                 .await?)
             }
@@ -213,12 +212,12 @@ macro_rules! impl_async_nostr_signer {
             ) -> $crate::error::Result<String> {
                 let $signer = self;
                 let signer = $inner;
-                Ok($crate::future::assume_send(
+                Ok((
                     <_ as ::nostr::nips::nip44::AsyncNip44>::nip44_decrypt_async(
                         signer,
                         &**public_key,
                         &payload,
-                    ),
+                    )
                 )
                 .await?)
             }
@@ -231,11 +230,7 @@ macro_rules! export_async_nostr_signer {
         $crate::protocol::signer::impl_async_nostr_signer!(
             @impl
             [
-                #[cfg_attr(
-                    not(target_arch = "wasm32"),
-                    uniffi::export(async_runtime = "tokio")
-                )]
-                #[cfg_attr(target_arch = "wasm32", uniffi::export)]
+                #[uniffi::export(async_runtime = "tokio")]
             ]
             AsyncNostrSigner,
             $type,

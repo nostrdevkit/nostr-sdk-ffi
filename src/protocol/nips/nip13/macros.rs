@@ -57,8 +57,7 @@ macro_rules! impl_async_pow_adapter {
 
     (@impl [$($attr:tt)*] $trait:path, $type:ty, |$adapter:ident| $inner:expr) => {
         $($attr)*
-        #[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-        #[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+        #[async_trait::async_trait]
         impl $trait for $type {
             async fn compute_async(
                 &self,
@@ -73,7 +72,7 @@ macro_rules! impl_async_pow_adapter {
                 let difficulty = ::std::num::NonZeroU8::new(difficulty).ok_or($crate::error::NostrSdkError::NonZeroDifficulty)?;
 
                 Ok(Some(::std::sync::Arc::new(
-                    $crate::future::assume_send(<_ as ::nostr::nips::nip13::AsyncPowAdapter>::compute_async(adapter, unsigned_event, difficulty)).await?.into(),
+                    (<_ as ::nostr::nips::nip13::AsyncPowAdapter>::compute_async(adapter, unsigned_event, difficulty)).await?.into(),
                 )))
             }
         }
@@ -85,11 +84,7 @@ macro_rules! export_async_pow_adapter {
         $crate::protocol::nips::nip13::impl_async_pow_adapter!(
             @impl
             [
-                #[cfg_attr(
-                    not(target_arch = "wasm32"),
-                    uniffi::export(async_runtime = "tokio")
-                )]
-                #[cfg_attr(target_arch = "wasm32", uniffi::export)]
+                #[uniffi::export(async_runtime = "tokio")]
             ]
             AsyncPowAdapter,
             $type,

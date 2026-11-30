@@ -97,8 +97,7 @@ macro_rules! impl_finalize_unsigned {
 
 macro_rules! impl_finalize {
     ($type:ty, |$value:ident| $inner:expr $(,)?) => {
-        #[cfg_attr(not(target_arch = "wasm32"), uniffi::export(async_runtime = "tokio"))]
-        #[cfg_attr(target_arch = "wasm32", uniffi::export)]
+        #[uniffi::export(async_runtime = "tokio")]
         impl $type {
             /// Build, sign and return an event.
             pub fn finalize(

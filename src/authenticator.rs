@@ -15,8 +15,7 @@ use crate::protocol::signer::{AsyncNostrSigner, IntermediateAsyncNostrSigner};
 use crate::protocol::types::RelayUrl;
 
 #[uniffi::export(with_foreign)]
-#[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-#[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+#[async_trait::async_trait]
 pub trait Authenticator: Send + Sync {
     /// Make a NIP-42 authentication event.
     async fn make_auth_event(
@@ -57,18 +56,16 @@ impl SignerAuthenticator {
 }
 
 #[uniffi::export]
-#[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
-#[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+#[async_trait::async_trait]
 impl Authenticator for SignerAuthenticator {
     async fn make_auth_event(
         &self,
         relay_url: Arc<RelayUrl>,
         challenge: String,
     ) -> Result<Option<Arc<Event>>> {
-        let event = crate::future::assume_send(
-            self.signer
-                .make_auth_event(relay_url.as_ref().deref(), &challenge),
-        )
+        let event = (self
+            .signer
+            .make_auth_event(relay_url.as_ref().deref(), &challenge))
         .await
         .map_err(|e| NostrSdkError::Generic(e.to_string()))?;
         Ok(Some(Arc::new(event.into())))
@@ -96,10 +93,9 @@ mod inner {
             challenge: &'a str,
         ) -> Pin<Box<dyn Future<Output = Result<Event, Error>> + Send + 'a>> {
             Box::pin(async move {
-                let event = crate::future::assume_send(
-                    self.inner
-                        .make_auth_event(Arc::new(relay_url.clone().into()), challenge.to_string()),
-                )
+                let event = (self
+                    .inner
+                    .make_auth_event(Arc::new(relay_url.clone().into()), challenge.to_string()))
                 .await
                 .map_err(MiddleError::from)
                 .map_err(Error::other)?;
