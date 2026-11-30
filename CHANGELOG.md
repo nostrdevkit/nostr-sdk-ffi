@@ -25,6 +25,10 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- Drop NIP-06 support
+
 ### Added
 
 - Add `nip44_v2_conversation_key` function (https://github.com/nostrdevkit/nostr-sdk-ffi/pull/96)

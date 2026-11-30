@@ -16,7 +16,6 @@ required-features = ["bindgen-cli"]
 [features]
 default = [
     "nip04",
-    "nip06",
     "nip44",
     "nip46",
     "nip47",
@@ -30,7 +29,6 @@ default = [
     "logger",
 ]
 nip04 = ["nostr/nip04"]
-nip06 = ["nostr/nip06"]
 nip44 = ["nostr/nip44"]
 nip46 = ["nostr/nip46"]
 nip47 = ["nostr/nip47"]
@@ -67,7 +65,3 @@ uniffi = { version = "=0.31.2", features = ["tokio"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 paranoid-android = "0.2"
-
-[patch.crates-io]
-# Patch that uses bitcoin_hashes v0.14
-bip39 = { git = "https://github.com/yukibtc/rust-bip39", branch = "v2.1.0+hashes-v0.14" }

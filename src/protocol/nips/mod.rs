@@ -6,8 +6,6 @@ pub mod nip01;
 #[cfg(feature = "nip04")]
 pub mod nip04;
 pub mod nip05;
-#[cfg(feature = "nip06")]
-pub mod nip06;
 pub mod nip11;
 pub mod nip13;
 #[cfg(feature = "nip59")]
