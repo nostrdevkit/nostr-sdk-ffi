@@ -30,6 +30,10 @@ testing {
     }
 }
 
+tasks.named<Jar>("sourcesJar") {
+    exclude("**/*.so", "**/*.dylib", "**/*.dll")
+}
+
 tasks.withType<Test> {
     testLogging {
         events(PASSED, SKIPPED, FAILED, STANDARD_OUT, STANDARD_ERROR)
