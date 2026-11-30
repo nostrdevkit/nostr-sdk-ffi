@@ -44,23 +44,15 @@ cp "${TARGET_DIR}/x86_64-apple-darwin/release/libnostr_sdk_ffi.dylib" "${JVM_MAI
 cp "${TARGET_DIR}/aarch64-apple-darwin/release/libnostr_sdk_ffi.dylib" "${JVM_MAIN_DIR}/resources/darwin-aarch64/"
 
 # Copy linux glibc binaries
-mkdir -p "${JVM_MAIN_DIR}/resources/linux-x86/"
 mkdir -p "${JVM_MAIN_DIR}/resources/linux-x86-64/"
-mkdir -p "${JVM_MAIN_DIR}/resources/linux-arm/"
 mkdir -p "${JVM_MAIN_DIR}/resources/linux-aarch64/"
-cp "${TARGET_DIR}/i686-unknown-linux-gnu/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-x86/"
 cp "${TARGET_DIR}/x86_64-unknown-linux-gnu/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-x86-64/"
-cp "${TARGET_DIR}/armv7-unknown-linux-gnueabihf/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-arm/"
 cp "${TARGET_DIR}/aarch64-unknown-linux-gnu/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-aarch64/"
 
 # Copy linux musl binaries
-mkdir -p "${JVM_MAIN_DIR}/resources/linux-x86-musl/"
 mkdir -p "${JVM_MAIN_DIR}/resources/linux-x86-64-musl/"
-mkdir -p "${JVM_MAIN_DIR}/resources/linux-arm-musl/"
 mkdir -p "${JVM_MAIN_DIR}/resources/linux-aarch64-musl/"
-cp "${TARGET_DIR}/i686-unknown-linux-musl/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-x86-musl/"
 cp "${TARGET_DIR}/x86_64-unknown-linux-musl/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-x86-64-musl/"
-cp "${TARGET_DIR}/armv7-unknown-linux-musleabihf/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-arm-musl/"
 cp "${TARGET_DIR}/aarch64-unknown-linux-musl/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/linux-aarch64-musl/"
 
 # Copy FreeBSD binaries
@@ -70,10 +62,8 @@ cp "${TARGET_DIR}/x86_64-unknown-freebsd/release/libnostr_sdk_ffi.so" "${JVM_MAI
 cp "${TARGET_DIR}/aarch64-unknown-freebsd/release/libnostr_sdk_ffi.so" "${JVM_MAIN_DIR}/resources/freebsd-aarch64/"
 
 # Copy windows binaries
-mkdir -p "${JVM_MAIN_DIR}/resources/win32-x86/"
 mkdir -p "${JVM_MAIN_DIR}/resources/win32-x86-64/"
 mkdir -p "${JVM_MAIN_DIR}/resources/win32-aarch64/"
-cp "${TARGET_DIR}/i686-pc-windows-msvc/release/nostr_sdk_ffi.dll" "${JVM_MAIN_DIR}/resources/win32-x86/"
 cp "${TARGET_DIR}/x86_64-pc-windows-msvc/release/nostr_sdk_ffi.dll" "${JVM_MAIN_DIR}/resources/win32-x86-64/"
 cp "${TARGET_DIR}/aarch64-pc-windows-msvc/release/nostr_sdk_ffi.dll" "${JVM_MAIN_DIR}/resources/win32-aarch64/"
 

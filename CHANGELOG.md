@@ -33,6 +33,7 @@
 
 - Removed JS packages
 - Removed `riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`
+- Removed 32-bit targets from the JVM packages
 
 ## v0.45.2 - 2026/11/14
 
