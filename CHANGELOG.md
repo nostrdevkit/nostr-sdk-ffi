@@ -29,6 +29,11 @@
 
 - Add `nip44_v2_conversation_key` function (https://github.com/nostrdevkit/nostr-sdk-ffi/pull/96)
 
+### Removed
+
+- Removed JS packages
+- Removed `riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`
+
 ## v0.45.2 - 2026/11/14
 
 ### Changed

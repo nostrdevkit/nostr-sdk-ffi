@@ -87,11 +87,6 @@ jobs:
         name: nostr-sdk-ffi-aarch64-unknown-linux-gnu
         path: target/aarch64-unknown-linux-gnu/release/
 
-#    - uses: actions/download-artifact@v8
-#      with:
-#        name: nostr-sdk-ffi-riscv64gc-unknown-linux-gnu
-#        path: target/riscv64gc-unknown-linux-gnu/release/
-
     - uses: actions/download-artifact@v8
       with:
         name: nostr-sdk-ffi-i686-unknown-linux-musl
@@ -111,11 +106,6 @@ jobs:
       with:
         name: nostr-sdk-ffi-aarch64-unknown-linux-musl
         path: target/aarch64-unknown-linux-musl/release/
-
-#    - uses: actions/download-artifact@v8
-#      with:
-#        name: nostr-sdk-ffi-riscv64gc-unknown-linux-musl
-#        path: target/riscv64gc-unknown-linux-musl/release/
 
 #    - uses: actions/download-artifact@v8
 #      with:
