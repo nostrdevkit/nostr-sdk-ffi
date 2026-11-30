@@ -28,7 +28,6 @@ default = [
     "gossip-sqlite",
     "lmdb",
     "logger",
-    "bindgen-cli",
     "native",
 ]
 nip04 = ["nostr/nip04"]

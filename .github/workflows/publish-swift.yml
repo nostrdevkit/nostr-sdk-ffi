@@ -43,7 +43,7 @@ jobs:
 
       - name: Install uniffi-bindgen
         run: |
-          cargo install --bin uniffi-bindgen --path .
+          cargo install --bin uniffi-bindgen --path . --features bindgen-cli
 
       - name: Build debug target
         run: |
