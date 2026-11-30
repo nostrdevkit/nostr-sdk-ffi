@@ -3,7 +3,6 @@ import com.vanniktech.maven.publish.JavadocJar
 plugins {
     kotlin("multiplatform")
     id("com.android.library")
-    id("org.jetbrains.dokka")
     id("com.vanniktech.maven.publish") version "0.34.0"
 }
 
@@ -108,7 +107,7 @@ val isSnapshot: Boolean = version.contains("SNAPSHOT")
 
 mavenPublishing {
     configure(com.vanniktech.maven.publish.KotlinMultiplatform(
-        javadocJar = JavadocJar.Dokka("dokkaHtml"),
+        javadocJar = JavadocJar.Empty(),
         sourcesJar = true,
         androidVariantsToPublish = listOf("release"),
     ))

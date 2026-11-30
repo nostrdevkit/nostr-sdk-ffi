@@ -131,31 +131,31 @@ jobs:
             python -c 'import runpy, sys; runpy.run_path(sys.argv[1], run_name="__example_check__")' "$example"
           done
 
-      - name: Check JVM examples and documentation
+      - name: Check JVM examples
         run: |
           target/debug/uniffi-bindgen generate --library target/debug/libnostr_sdk_ffi.so --language kotlin --no-format -o target/uniffi/jvm-kotlin
           mkdir -p jvm/lib/src/main/kotlin jvm/lib/src/main/resources/linux-x86-64
           cp -R target/uniffi/jvm-kotlin/. jvm/lib/src/main/kotlin/
           cp target/debug/libnostr_sdk_ffi.so jvm/lib/src/main/resources/linux-x86-64/
           cd jvm
-          ./gradlew test dokkaJavadocJar
+          ./gradlew test
 
-      - name: Check Android example and documentation
+      - name: Check Android example
         run: |
           target/debug/uniffi-bindgen generate --library target/debug/libnostr_sdk_ffi.so --config uniffi-android.toml --language kotlin --no-format -o target/uniffi/android-kotlin
           mkdir -p android/lib/src/main/kotlin
           cp -R target/uniffi/android-kotlin/. android/lib/src/main/kotlin/
           cd android
-          ./gradlew :lib:compileDebugUnitTestKotlin :lib:dokkaJavadocJar
+          ./gradlew :lib:compileDebugUnitTestKotlin
 
-      - name: Check Kotlin Multiplatform example and documentation
+      - name: Check KMP example
         run: |
           gobley-uniffi-bindgen --library target/debug/libnostr_sdk_ffi.so --config uniffi-kmp.toml -o target/uniffi/kotlin-multiplatform
           cp -R target/uniffi/kotlin-multiplatform/. kmp/nostr-sdk-kmp/src/
           mkdir -p kmp/nostr-sdk-kmp/src/jvmMain/resources/linux-x86-64
           cp target/debug/libnostr_sdk_ffi.so kmp/nostr-sdk-kmp/src/jvmMain/resources/linux-x86-64/
           cd kmp
-          ./gradlew :nostr-sdk-kmp:compileTestKotlinJvm :nostr-sdk-kmp:kotlinMultiplatformDokkaJavadocJar
+          ./gradlew :nostr-sdk-kmp:compileTestKotlinJvm
 
       - name: Check C# examples and IDE documentation
         run: |

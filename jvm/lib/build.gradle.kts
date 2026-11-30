@@ -6,7 +6,6 @@ import com.vanniktech.maven.publish.JavadocJar
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.gradle.java-library")
-    id("org.jetbrains.dokka")
     id("com.vanniktech.maven.publish") version "0.34.0"
 }
 
@@ -68,7 +67,7 @@ val isSnapshot: Boolean = version.contains("SNAPSHOT")
 
 mavenPublishing {
     configure(KotlinJvm(
-        javadocJar = JavadocJar.Dokka("dokkaHtml"),
+        javadocJar = JavadocJar.Empty(),
         sourcesJar = true,
       ))
 
