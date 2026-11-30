@@ -70,7 +70,8 @@ val dokkaJavadocJar by tasks.registering(Jar::class) {
 }
 
 mavenPublishing {
-    configure(com.vanniktech.maven.publish.AndroidMultiVariantLibrary(
+    configure(com.vanniktech.maven.publish.AndroidSingleVariantLibrary(
+        variant = "release",
         sourcesJar = true,
         publishJavadocJar = false,
     ))
