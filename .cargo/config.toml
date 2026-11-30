@@ -16,6 +16,10 @@ rustflags = [
 # Dynamic linkage, to create `.so` library
 rustflags = ["-C", "target-feature=-crt-static"]
 
+[target.'cfg(target_vendor = "apple")']
+# Removes LLVM bitcode from static binaries, which causes big binaries (around 66% of the binary size would be bitcode).
+rustflags = ["-C", "embed-bitcode=no"]
+
 [target.wasm32-unknown-unknown]
 rustflags = [
     "--cfg",
