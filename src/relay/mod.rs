@@ -16,6 +16,7 @@ pub mod limits;
 pub mod options;
 pub mod stats;
 pub mod status;
+pub mod stream;
 
 pub use self::limits::RelayLimits;
 use self::options::SyncOptions;
@@ -29,6 +30,30 @@ use crate::protocol::filter::Filter;
 use crate::protocol::message::ClientMessage;
 use crate::protocol::types::RelayUrl;
 use crate::relay::options::SubscribeAutoCloseOptions;
+use crate::relay::stream::RelayEventStream;
+
+#[derive(Object)]
+pub struct SubscriptionData {
+    inner: relay::SubscriptionData,
+}
+
+impl From<relay::SubscriptionData> for SubscriptionData {
+    fn from(inner: relay::SubscriptionData) -> Self {
+        Self { inner }
+    }
+}
+
+#[uniffi::export]
+impl SubscriptionData {
+    pub fn filters(&self) -> Vec<Arc<Filter>> {
+        self.inner
+            .filters()
+            .iter()
+            .cloned()
+            .map(|f| Arc::new(f.into()))
+            .collect()
+    }
+}
 
 /// Relay sync summary
 #[derive(Record)]
@@ -96,27 +121,22 @@ impl Relay {
         self.inner.status().into()
     }
 
-    pub async fn subscriptions(&self) -> HashMap<String, Vec<Arc<Filter>>> {
+    pub async fn subscriptions(&self) -> HashMap<String, Arc<SubscriptionData>> {
         self.inner
             .subscriptions()
             .await
             .into_iter()
-            .map(|(id, filters)| {
-                (
-                    id.to_string(),
-                    filters.into_iter().map(|f| Arc::new(f.into())).collect(),
-                )
-            })
+            .map(|(id, data)| (id.to_string(), Arc::new(data.into())))
             .collect()
     }
 
     /// Get filters by subscription ID
-    pub async fn subscription(&self, id: String) -> Option<Vec<Arc<Filter>>> {
+    pub async fn subscription(&self, id: String) -> Option<Arc<SubscriptionData>> {
         let id = SubscriptionId::new(id);
         self.inner
             .subscription(&id)
             .await
-            .map(|filters| filters.into_iter().map(|f| Arc::new(f.into())).collect())
+            .map(|data| Arc::new(data.into()))
     }
 
     pub fn opts(&self) -> RelayOptions {
@@ -254,16 +274,21 @@ impl Relay {
         Ok(self.inner.unsubscribe_all().await?)
     }
 
-    /// Fetch events
-    #[uniffi::method(default(timeout = None, policy = None, max_events = None))]
-    pub async fn fetch_events(
+    /// Stream events
+    #[uniffi::method(default(id = None, timeout = None, policy = None))]
+    pub async fn stream_events(
         &self,
-        filter: &Filter,
+        filters: &[Arc<Filter>],
+        id: Option<String>,
         timeout: Option<Duration>,
         policy: Option<ReqExitPolicy>,
-        max_events: Option<u32>,
-    ) -> Result<Vec<Arc<Event>>> {
-        let mut builder = self.inner.fetch_events(filter.deref().clone());
+    ) -> Result<RelayEventStream> {
+        let filters: Vec<_> = filters.iter().map(|f| f.as_ref().deref().clone()).collect();
+        let mut builder = self.inner.stream_events(filters);
+
+        if let Some(id) = id {
+            builder = builder.with_id(SubscriptionId::new(id));
+        }
 
         if let Some(timeout) = timeout {
             builder = builder.timeout(timeout);
@@ -273,21 +298,19 @@ impl Relay {
             builder = builder.policy(policy.into());
         }
 
-        if let Some(max_events) = max_events {
-            builder = builder.max_events(max_events as usize);
-        }
-
-        let events = builder.await?;
-
-        Ok(events.into_iter().map(|e| Arc::new(e.into())).collect())
+        Ok(builder.await?.into())
     }
 
     /// Count events
-    pub async fn count_events(&self, filter: &Filter, timeout: Duration) -> Result<u64> {
-        Ok(self
-            .inner
-            .count_events(filter.deref().clone(), timeout)
-            .await? as u64)
+    #[uniffi::method(default(timeout = None))]
+    pub async fn count_events(&self, filter: &Filter, timeout: Option<Duration>) -> Result<u64> {
+        let mut builder = self.inner.count_events(filter.deref().clone());
+
+        if let Some(timeout) = timeout {
+            builder = builder.timeout(timeout);
+        }
+
+        Ok(builder.await? as u64)
     }
 
     /// Sync events with relays (negentropy reconciliation)

@@ -24,16 +24,23 @@ use self::stream::{ClientEventStream, ClientNotificationStream};
 use crate::database::{NostrDatabase, from_nostr_database};
 use crate::error::Result;
 use crate::monitor::Monitor;
-use crate::protocol::event::Event;
 use crate::protocol::filter::Filter;
 use crate::protocol::types::RelayUrl;
 use crate::relay::capabilities::RelayCapabilities;
 use crate::relay::options::{SubscribeAutoCloseOptions, SyncOptions};
-use crate::relay::{Relay, RelayOptions, ReqExitPolicy};
+use crate::relay::{Relay, RelayOptions, ReqExitPolicy, SubscriptionData};
 
 #[derive(Object)]
 pub struct Client {
     inner: client::Client,
+}
+
+impl Deref for Client {
+    type Target = client::Client;
+
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
 }
 
 impl From<client::Client> for Client {
@@ -269,7 +276,9 @@ impl Client {
         self.inner.disconnect().await
     }
 
-    pub async fn subscriptions(&self) -> HashMap<String, HashMap<Arc<RelayUrl>, Vec<Arc<Filter>>>> {
+    pub async fn subscriptions(
+        &self,
+    ) -> HashMap<String, HashMap<Arc<RelayUrl>, Arc<SubscriptionData>>> {
         self.inner
             .subscriptions()
             .await
@@ -277,29 +286,19 @@ impl Client {
             .map(|(id, f)| {
                 let map = f
                     .into_iter()
-                    .map(|(url, filters)| {
-                        (
-                            Arc::new(url.into()),
-                            filters.into_iter().map(|f| Arc::new(f.into())).collect(),
-                        )
-                    })
+                    .map(|(url, data)| (Arc::new(url.into()), Arc::new(data.into())))
                     .collect();
                 (id.to_string(), map)
             })
             .collect()
     }
 
-    pub async fn subscription(&self, id: String) -> HashMap<Arc<RelayUrl>, Vec<Arc<Filter>>> {
+    pub async fn subscription(&self, id: String) -> HashMap<Arc<RelayUrl>, Arc<SubscriptionData>> {
         self.inner
             .subscription(&SubscriptionId::new(id))
             .await
             .into_iter()
-            .map(|(url, filters)| {
-                (
-                    Arc::new(url.into()),
-                    filters.into_iter().map(|f| Arc::new(f.into())).collect(),
-                )
-            })
+            .map(|(url, data)| (Arc::new(url.into()), Arc::new(data.into())))
             .collect()
     }
 
@@ -457,70 +456,6 @@ impl Client {
         }
 
         Ok(builder.await?.into())
-    }
-
-    /// Fetch events from relays.
-    ///
-    /// # Overview
-    ///
-    /// Creates a short-lived event subscription and returns a list of events.
-    /// Compared to [`Client::stream_events`], this buffers events internally and returns them only after the stream terminates.
-    ///
-    /// For long-lived subscriptions, use [`Client::subscribe`].
-    ///
-    /// # Configuration
-    ///
-    /// By default:
-    ///
-    /// - No timeout is set
-    /// - Exit policy is [`ReqExitPolicy::ExitOnEOSE`]
-    ///
-    /// To customize this behavior, the args can be
-    /// configured before awaiting it:
-    ///
-    /// - `timeout`: set a maximum duration for the stream
-    /// - `policy`: control when the stream terminates
-    ///
-    /// # Target Resolution, Event Semantics and Termination
-    ///
-    /// See [`Client::stream_events`] for details on:
-    ///
-    /// - Target resolution
-    /// - Event semantics
-    /// - Stream termination conditions
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if:
-    ///
-    /// - The resolved target contains no relays,
-    /// - A specified relay does not exist in the pool,
-    /// - Target resolution fails.
-    #[uniffi::method(default(timeout = None, policy = None, max_events = None))]
-    pub async fn fetch_events(
-        &self,
-        target: &ReqTarget,
-        timeout: Option<Duration>,
-        policy: Option<ReqExitPolicy>,
-        max_events: Option<u32>,
-    ) -> Result<Vec<Arc<Event>>> {
-        let mut builder = self.inner.fetch_events(target.deref().clone());
-
-        if let Some(timeout) = timeout {
-            builder = builder.timeout(timeout);
-        }
-
-        if let Some(policy) = policy {
-            builder = builder.policy(policy.into());
-        }
-
-        if let Some(max_events) = max_events {
-            builder = builder.max_events(max_events as usize);
-        }
-
-        let events = builder.await?;
-
-        Ok(events.into_iter().map(|e| Arc::new(e.into())).collect())
     }
 
     /// Stream events from relays.

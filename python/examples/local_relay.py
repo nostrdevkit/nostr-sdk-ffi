@@ -5,17 +5,18 @@ from nostr_sdk import *
 
 
 class RejectEmptyEvents(WritePolicy):
-    async def admit_event(self, event: Event, socket_addr: str) -> WritePolicyResult:
+    async def admit_event(self, event: Event, ctx: LocalRelayPolicyContext) -> WritePolicyResult:
         if event.content():
             return cast(WritePolicyResult, WritePolicyResult.ACCEPT())
-        return cast(WritePolicyResult, WritePolicyResult.REJECT(message="empty content"))
+        return cast(WritePolicyResult, WritePolicyResult.REJECT(prefix=MachineReadablePrefix.BLOCKED, message="empty content"))
 
 
 class LocalQueriesOnly(QueryPolicy):
-    async def admit_query(self, query: Filter, socket_addr: str) -> QueryPolicyResult:
-        if socket_addr.startswith("127.0.0.1:") or socket_addr.startswith("[::1]:"):
+    async def admit_query(self, query: Filter, ctx: LocalRelayPolicyContext) -> QueryPolicyResult:
+        ip = ctx.addr.ip()
+        if ip == "127.0.0.1" or ip == "[::1]":
             return cast(QueryPolicyResult, QueryPolicyResult.ACCEPT())
-        return cast(QueryPolicyResult, QueryPolicyResult.REJECT(message="local queries only"))
+        return cast(QueryPolicyResult, QueryPolicyResult.REJECT(prefix=MachineReadablePrefix.BLOCKED, message="local queries only"))
 
 
 async def main():

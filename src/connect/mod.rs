@@ -4,17 +4,18 @@
 
 use std::ops::Deref;
 use std::sync::Arc;
-use std::time::Duration;
 
 use nostr_connect::client;
 use uniffi::Object;
 
+mod builder;
+
+use crate::client::Client;
 use crate::error::Result;
 use crate::protocol::key::Keys;
 use crate::protocol::nips::nip46::NostrConnectUri;
 use crate::protocol::signer::{AsyncNostrSigner, export_async_nostr_signer};
 use crate::protocol::types::RelayUrl;
-use crate::relay::RelayOptions;
 
 #[derive(Object)]
 pub struct NostrConnect {
@@ -39,20 +40,16 @@ impl From<client::NostrConnect> for NostrConnect {
 impl NostrConnect {
     /// Construct Nostr Connect client
     #[uniffi::constructor]
-    pub fn new(
-        uri: &NostrConnectUri,
-        app_keys: &Keys,
-        timeout: Duration,
-        opts: Option<Arc<RelayOptions>>,
-    ) -> Result<Self> {
+    pub fn new(uri: &NostrConnectUri, keys: &Keys) -> Result<Self> {
         Ok(Self {
-            inner: client::NostrConnect::new(
-                uri.deref().clone(),
-                app_keys.deref().clone(),
-                timeout,
-                opts.map(|k| k.as_ref().deref().clone()),
-            )?,
+            inner: client::NostrConnect::new(uri.deref().clone(), keys.deref().clone())?,
         })
+    }
+
+    /// Get the inner nostr client
+    #[inline]
+    pub fn client(&self) -> Client {
+        self.inner.client().clone().into()
     }
 
     /// Get signer relays

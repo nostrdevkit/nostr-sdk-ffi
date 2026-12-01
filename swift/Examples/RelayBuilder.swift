@@ -2,14 +2,14 @@ import Foundation
 import NostrSDK
 
 private final class RejectEmptyEvents: WritePolicy {
-    func admitEvent(event: Event, socketAddr: String) async -> WritePolicyResult {
+    func admitEvent(event: Event, ctx: LocalRelayPolicyContext) async -> WritePolicyResult {
         event.content().isEmpty ? .reject(message: "empty content") : .accept
     }
 }
 
 private final class LocalQueriesOnly: QueryPolicy {
-    func admitQuery(query: Filter, socketAddr: String) async -> QueryPolicyResult {
-        let isLocal = socketAddr.hasPrefix("127.0.0.1:") || socketAddr.hasPrefix("[::1]:")
+    func admitQuery(query: Filter, ctx: LocalRelayPolicyContext) async -> QueryPolicyResult {
+        let isLocal = ctx.addr.ip() == "127.0.0.1" || ctx.addr.ip() == "[::1]:"
         return isLocal ? .accept : .reject(message: "local queries only")
     }
 }

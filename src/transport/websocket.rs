@@ -22,7 +22,7 @@ impl From<WebSocketCloseFrame> for CloseFrame {
     fn from(frame: WebSocketCloseFrame) -> Self {
         Self {
             code: frame.code,
-            reason: frame.reason,
+            reason: frame.reason.into(),
         }
     }
 }
@@ -31,7 +31,7 @@ impl From<CloseFrame> for WebSocketCloseFrame {
     fn from(frame: CloseFrame) -> Self {
         Self {
             code: frame.code,
-            reason: frame.reason,
+            reason: frame.reason.to_string(),
         }
     }
 }
@@ -48,10 +48,10 @@ pub enum WebSocketMessage {
 impl From<WebSocketMessage> for Message {
     fn from(msg: WebSocketMessage) -> Self {
         match msg {
-            WebSocketMessage::Text { text } => Message::Text(text),
-            WebSocketMessage::Binary { bytes } => Message::Binary(bytes),
-            WebSocketMessage::Ping { bytes } => Message::Ping(bytes),
-            WebSocketMessage::Pong { bytes } => Message::Pong(bytes),
+            WebSocketMessage::Text { text } => Message::Text(text.into()),
+            WebSocketMessage::Binary { bytes } => Message::Binary(bytes.into()),
+            WebSocketMessage::Ping { bytes } => Message::Ping(bytes.into()),
+            WebSocketMessage::Pong { bytes } => Message::Pong(bytes.into()),
             WebSocketMessage::Close { frame } => Message::Close(frame.map(|f| f.into())),
         }
     }
@@ -60,10 +60,18 @@ impl From<WebSocketMessage> for Message {
 impl From<Message> for WebSocketMessage {
     fn from(msg: Message) -> Self {
         match msg {
-            Message::Text(text) => Self::Text { text },
-            Message::Binary(bytes) => Self::Binary { bytes },
-            Message::Ping(bytes) => Self::Ping { bytes },
-            Message::Pong(bytes) => Self::Pong { bytes },
+            Message::Text(text) => Self::Text {
+                text: text.to_string(),
+            },
+            Message::Binary(bytes) => Self::Binary {
+                bytes: bytes.to_vec(),
+            },
+            Message::Ping(bytes) => Self::Ping {
+                bytes: bytes.to_vec(),
+            },
+            Message::Pong(bytes) => Self::Pong {
+                bytes: bytes.to_vec(),
+            },
             Message::Close(frame) => Self::Close {
                 frame: frame.map(|f| f.into()),
             },

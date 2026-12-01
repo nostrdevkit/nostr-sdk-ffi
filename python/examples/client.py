@@ -45,9 +45,12 @@ async def main():
     # Get events from relays
     print("Getting events from relays...")
     f = Filter().author(keys.public_key())
-    events = await client.fetch_events(ReqTarget.auto([f]), timedelta(seconds=10))
-    for event in events:
-        print(event.as_json())
+
+    stream = await client.stream_events(target=ReqTarget.auto([f]), timeout=timedelta(seconds=10))
+
+    while item := await stream.next():
+        if item.event is not None:
+            print(item.event.as_json())
 
 
 if __name__ == '__main__':

@@ -37,6 +37,10 @@ pub enum Method {
     CancelHoldInvoice,
     /// Settle Hold Invoice
     SettleHoldInvoice,
+    /// Pay BIP-321
+    Pay,
+    /// Receive BIP-321
+    Receive,
     /// Unknown method
     Unknown { unknown: String },
 }
@@ -54,6 +58,8 @@ impl From<nip47::Method> for Method {
             nip47::Method::MakeHoldInvoice => Self::MakeHoldInvoice,
             nip47::Method::CancelHoldInvoice => Self::CancelHoldInvoice,
             nip47::Method::SettleHoldInvoice => Self::SettleHoldInvoice,
+            nip47::Method::Pay => Self::Pay,
+            nip47::Method::Receive => Self::Receive,
             nip47::Method::Unknown(unknown) => Self::Unknown { unknown },
         }
     }
@@ -72,6 +78,8 @@ impl From<Method> for nip47::Method {
             Method::MakeHoldInvoice => Self::MakeHoldInvoice,
             Method::CancelHoldInvoice => Self::CancelHoldInvoice,
             Method::SettleHoldInvoice => Self::SettleHoldInvoice,
+            Method::Pay => Self::Pay,
+            Method::Receive => Self::Receive,
             Method::Unknown { unknown } => Self::Unknown(unknown),
         }
     }

@@ -6,4 +6,4 @@ mod client;
 mod relay;
 
 pub use self::client::ClientMessage;
-pub use self::relay::RelayMessage;
+pub use self::relay::{MachineReadablePrefix, RelayMessage};
